@@ -1,0 +1,21 @@
+// Moving a save between two copies of the game: a short code to copy on one side and paste on the other.
+{
+const enc = new TextEncoder(), dec = new TextDecoder(), HEAD = 'TELAGA';
+const b64 = u => { let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const sum = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36).padStart(7, '0'); };
+const pipe = async (u, stream, max = 4e5) => { const r = new Blob([u]).stream().pipeThrough(stream).getReader(), out = []; let n = 0; for (; ;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > max) throw new Error('too long'); out.push(value); } const a = new Uint8Array(n); let at = 0; for (const o of out) { a.set(o, at); at += o.length; } return a; };
+const num = (v, lo, hi, d = lo) => typeof v === 'number' && isFinite(v) ? G.clamp(v, lo, hi) : d, int = (v, lo, hi, d) => Math.round(num(v, lo, hi, d)), own = (v, n, base) => [...new Set([...base, ...(Array.isArray(v) ? v : [])])].filter(i => Number.isInteger(i) && i >= 0 && i < n).sort((a, b) => a - b), pick = (v, list) => list.includes(v) ? v : list[0];
+// Keep only what the game knows, in the shape it expects.
+const clean = s => { if (!s || typeof s !== 'object' || s.v !== 2 || typeof s.xp !== 'number') return null; const rods = own(s.rods, G.RODS.length, [0]), baits = own(s.baits, G.BAITS.length, [0, 1]), floats = own(s.floats, G.FLOATS.length, [0]), log = {};
+  for (const { id } of G.SPECIES) { const e = s.log && Object.hasOwn(s.log, id) ? s.log[id] : null; if (e && e.n > 0) log[id] = { n: int(e.n, 1, 1e6), kg: num(e.kg, 0, 1e4), cm: num(e.cm, 0, 1e4) }; }
+  return { v: 2, xp: int(s.xp, 0, 1e7), log, rods, baits, floats, rod: pick(s.rod, rods), bait: pick(s.bait, baits), float: pick(s.float, floats), coins: int(s.coins, 0, 1e9), basket: (Array.isArray(s.basket) ? s.basket : []).slice(0, 2000).filter(b => b && typeof b.id === 'string' && Object.hasOwn(G.SP, b.id) && b.c > 0).map(b => ({ id: b.id, kg: num(b.kg, 0, 1e4), c: int(b.c, 1, 1e5) })), place: G.PLACES[s.place] && Object.hasOwn(G.PLACES, s.place) ? s.place : 'lake', boats: int(s.boats, 0, 1e6) }; };
+G.saveCode = async () => { const u = enc.encode(JSON.stringify({ s: G.save, snd: G.soundOn() })); let k = '0', o = u; if (window.CompressionStream) try { o = await pipe(u, new CompressionStream('deflate-raw')); k = '1'; } catch { } const b = b64(o); return `${HEAD}${k}.${b}.${sum(k + b)}`; };
+// Answers { save, sound }, or { bad: why }.
+G.readCode = async text => { const t = String(text).replace(/\s+/g, ''), m = /TELAGA([01])\.([\w-]+)\.([0-9a-z]{7})/.exec(t); if (!m) return { bad: /TELAGA/.test(t) ? 'cut' : 'none' }; if (sum(m[1] + m[2]) !== m[3]) return { bad: 'cut' }; try { let u = un64(m[2]); if (m[1] === '1') u = await pipe(u, new DecompressionStream('deflate-raw')); const d = JSON.parse(dec.decode(u)), save = clean(d?.s); return save ? { save, sound: d.snd !== false } : { bad: 'none' }; } catch { return { bad: 'cut' }; } };
+const levelOf = xp => { let l = 1; while (l < 10 && xp >= G.LV[l + 1]) l++; return l; };
+G.saveLine = s => { const n = Object.keys(s.log).length, b = s.basket.length; return `Level ${levelOf(s.xp)}, ${n} of ${G.SPECIES.length} fish, ${s.coins.toLocaleString('en-US')} coins, ${s.rods.length} rod${s.rods.length > 1 ? 's' : ''}${b ? `, ${b} fish in the basket` : ''}`; };
+const put = (save, sound) => { const place = G.place.id; Object.assign(G.save, JSON.parse(JSON.stringify(save)), { place }); G.persist(); G.soundOn(sound); G.setRod(G.save.rod); G.setFloat(G.save.float); G.welcome = false; if (!['title', 'row'].includes(G.g.phase)) G.home(); G.ui.stats(); };
+// The save that was here is kept, so the change can be taken back.
+G.useSave = d => { const was = { save: JSON.parse(JSON.stringify(G.save)), sound: G.soundOn() }; put(d.save, d.sound); G.store.set('before', was); G.app?.draw(); };
+G.earlier = () => { const b = G.store.get('before', null), save = clean(b?.save); return save ? { save, sound: b.sound !== false } : null; };
+}
