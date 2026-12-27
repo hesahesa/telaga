@@ -11,7 +11,7 @@ L.ready = (async () => {
       if (L.role === 'screen') {
         const p = peers.find(p => { const d = obj(p.presence.rod); return !p.sameTab && (p.isMe && d.to === me || L.code && d.code === L.code); });
         L.paired = !!p; partner = p?.peer ?? null;
-        if (p) { const d = obj(p.presence.rod); L.seen = performance.now(); L.onRod?.({ pitch: num(d.p, -2, 2), side: num(d.s, -2, 2), hold: d.h === 1, casts: num(d.c, 0, 1e6), pow: num(d.w, 0, 1), aim: num(d.a, -2, 2), strikes: num(d.k, 0, 1e6), boat: num(d.b, 0, 1e6), extra: num(d.x, 0, 1e6), go: num(d.g, 0, 3), goes: num(d.gc, 0, 1e6), motion: d.m === 1, id: p.peer }); }
+        if (p) { const d = obj(p.presence.rod); L.seen = performance.now(); L.onRod?.({ pitch: num(d.p, -2, 2), side: num(d.s, -2, 2), hold: d.h === 1, reel: d.r === undefined ? +(d.h === 1) : num(d.r, 0, 1), spin: d.z === undefined ? 8.6 : num(d.z, -30, 30), casts: num(d.c, 0, 1e6), pow: num(d.w, 0, 1), aim: num(d.a, -2, 2), strikes: num(d.k, 0, 1e6), boat: num(d.b, 0, 1e6), extra: num(d.x, 0, 1e6), go: num(d.g, 0, 3), goes: num(d.gc, 0, 1e6), motion: d.m === 1, id: p.peer }); }
       } else if (L.role === 'rod') {
         const p = peers.find(p => { const s = obj(p.presence.st); return !p.sameTab && s.to === me; }); L.paired = !!p; if (p) { const s = obj(p.presence.st); L.onState?.({ phase: String(s.ph || '').slice(0, 12), t: num(s.t, 0, 2), buzz: num(s.v, 0, 1e6), kind: num(s.k, 0, 5), d: num(s.d, 0, 99), boat: num(s.b, 0, 4), place: num(s.pl, 0, 3), free: s.fr === 1 }); }
       }

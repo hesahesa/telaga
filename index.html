@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="fonts/fonts.css?v=5ef86ff1">
+<link rel="stylesheet" href="fonts/fonts.css?v=5c585a52">
 <style>
 :root{--ink:#1c1f1d;--paper-c:#e5e0d2;--bone:#f1ede1;--mute:#57544a;--red:#9e2f20;--gold:#8a6a22;--hair:rgba(28,31,29,.2);--night:rgba(17,20,19,.62);color-scheme:light;--serif:Alegreya,"Palatino Linotype",Palatino,Georgia,serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -83,6 +83,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c997
 #act.down::before,#hud[data-p=bite] #act::before{background:rgba(158,47,32,.92)}
 #act.down{transform:scale(.965)}
 #act svg{position:absolute;inset:-14px;width:152px;height:152px;pointer-events:none;transform:rotate(-90deg)}
+#knob{position:absolute;inset:0;pointer-events:none}#knob::after{content:"";position:absolute;right:-14px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#6b4a32;box-shadow:0 0 0 2.5px var(--bone),0 1px 6px rgba(17,20,19,.7)}#knob.ask::after{background:#e0b455}
 #act span{position:relative;display:block;padding:0 12px}
 .tag{height:46px;padding:0 16px;color:var(--bone);font:700 18px/1 var(--serif);--b:rgba(17,20,19,.72)}
 #recenter{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 198px)}
@@ -200,7 +201,7 @@ ol{margin:.3em 0 .8em;padding-left:1.25em}ol li{margin:.34em 0}
   <div id="hint"></div>
   <button id="recenter" class="tag brush" hidden>Recenter</button>
   <button id="bboat" class="tag brush" hidden>Take the boat</button>
-  <button id="act"><svg viewBox="0 0 152 152"><circle id="ring" cx="76" cy="76" r="71" fill="none" stroke="#e0b455" stroke-width="5" stroke-linecap="round" stroke-dasharray="446" stroke-dashoffset="446"/></svg><span id="actl">Hold to cast</span></button>
+  <button id="act"><svg viewBox="0 0 152 152"><circle id="ring" cx="76" cy="76" r="71" fill="none" stroke="#e0b455" stroke-width="5" stroke-linecap="round" stroke-dasharray="446" stroke-dashoffset="446"/></svg><i id="knob" hidden></i><span id="actl">Hold to cast</span></button>
 </section>
 
 <section id="caught" hidden>
@@ -221,24 +222,25 @@ ol{margin:.3em 0 .8em;padding-left:1.25em}ol li{margin:.34em 0}
   <button id="padbtn">Hold<small id="padbtnl"></small></button>
 </section>
 
-<script src="lib/three.min.js?v=5ef86ff1"></script>
-<script src="js/util.js?v=5ef86ff1"></script>
-<script src="js/config.js?v=5ef86ff1"></script>
-<script src="js/ink.js?v=5ef86ff1"></script>
-<script src="js/look.js?v=5ef86ff1"></script>
-<script src="js/hand.js?v=5ef86ff1"></script>
-<script src="js/world.js?v=5ef86ff1"></script>
-<script src="js/places.js?v=5ef86ff1"></script>
-<script src="js/fish.js?v=5ef86ff1"></script>
-<script src="js/rod.js?v=5ef86ff1"></script>
-<script src="js/items.js?v=5ef86ff1"></script>
-<script src="js/audio.js?v=5ef86ff1"></script>
-<script src="js/motion.js?v=5ef86ff1"></script>
-<script src="js/link.js?v=5ef86ff1"></script>
-<script src="js/game.js?v=5ef86ff1"></script>
-<script src="js/move.js?v=5ef86ff1"></script>
-<script src="js/ui.js?v=5ef86ff1"></script>
-<script src="js/app.js?v=5ef86ff1"></script>
-<script src="js/main.js?v=5ef86ff1"></script>
+<script src="lib/three.min.js?v=5c585a52"></script>
+<script src="js/util.js?v=5c585a52"></script>
+<script src="js/config.js?v=5c585a52"></script>
+<script src="js/ink.js?v=5c585a52"></script>
+<script src="js/look.js?v=5c585a52"></script>
+<script src="js/hand.js?v=5c585a52"></script>
+<script src="js/world.js?v=5c585a52"></script>
+<script src="js/places.js?v=5c585a52"></script>
+<script src="js/fish.js?v=5c585a52"></script>
+<script src="js/rod.js?v=5c585a52"></script>
+<script src="js/items.js?v=5c585a52"></script>
+<script src="js/audio.js?v=5c585a52"></script>
+<script src="js/motion.js?v=5c585a52"></script>
+<script src="js/crank.js?v=5c585a52"></script>
+<script src="js/link.js?v=5c585a52"></script>
+<script src="js/game.js?v=5c585a52"></script>
+<script src="js/move.js?v=5c585a52"></script>
+<script src="js/ui.js?v=5c585a52"></script>
+<script src="js/app.js?v=5c585a52"></script>
+<script src="js/main.js?v=5c585a52"></script>
 </body>
 </html>

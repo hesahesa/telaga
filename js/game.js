@@ -1,7 +1,7 @@
 // The rules: aim, cast, wait, strike, fight, land. Also the boat, travel, and what is saved.
 {
 const { clamp, lerp, damp, rand, smooth } = G, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = Math.PI / 180;
-const I = G.input = { mode: 'manual', side: 0, lift: 0, hold: false, aim: 0, swing: 0, casting: 0, strike: 0, cast: null };
+const I = G.input = { mode: 'manual', side: 0, lift: 0, hold: false, reel: 0, spin: 0, aim: 0, swing: 0, casting: 0, strike: 0, cast: null };
 const S = G.g = { phase: 'title', t: 0, power: 0, T: 0, dist: 0, fish: null, pause: false, time: 0, hint: '' };
 const LV = G.LV = [0, 0, 45, 160, 360, 680, 1150, 1800, 2700, 3900, 5500];
 // What is kept between visits. Saves from before the shop had no v: whatever their level had opened becomes theirs.
@@ -43,7 +43,7 @@ G.buildGame = scene => {
 const arrive = () => { G.newShoal(); G.buoys.forEach((b, i) => { const s = G.place.spots[i]; b.visible = !!s; if (s) b.position.set(s[0], 0, s[1]); }); };
 const dropFish = () => { if (S.fish) { G.scene.remove(S.fish); S.fish.material.dispose(); S.fish = null; } };
 const spawn = (s, x, z) => { dropFish(); const f = S.fish = G.makeFish(s.id), first = !G.known(), big = G.spotAt(x, z) ? 1.35 : G.W.i === 3 ? 1.6 : 2.1, k = first ? .25 : Math.pow(Math.random(), big), kg = lerp(s.kg[0], s.kg[1], k), cm = s.cm * Math.cbrt(kg / s.kg[1]); f.userData.f = { s, kg, cm, k, pow: s.str * (.72 + .55 * k) }; f.scale.setScalar(cm / 100 * 1.12); f.position.set(x, -.8, z); G.scene.add(f); return f; };
-G.home = () => { S.catch = null; dropFish(); wt = fight = shown = null; I.hold = false; I.cast = null; I.strike = 0; S.power = 0; S.T = 0; S.dragging = 0; set('idle'); };
+G.home = () => { S.catch = null; dropFish(); wt = fight = shown = null; I.hold = false; I.reel = I.spin = 0; I.cast = null; I.strike = 0; S.power = 0; S.T = 0; S.dragging = 0; set('idle'); };
 const target = (yaw, pow) => { const max = lerp(5.5, 39 + G.save.rod * 2.5 + (flt() === 2 ? 6 : 0), pow), sx = Math.sin(A.h + yaw), cz = -Math.cos(A.h + yaw); let d = 0; for (let t = 4; t <= max; t += 1) { if (!G.inWater(A.x + sx * t, A.z + cz * t)) { if (d) break; if (t > 9) break; continue; } d = Math.min(max, t + .99); if (!G.inWater(A.x + sx * d, A.z + cz * d)) d = t; } return d ? v2.set(A.x + sx * d, 0, A.z + cz * d) : null; };
 const aimYaw = () => clamp(I.mode === 'manual' ? I.aim : I.side * .95, -1.0, 1.0);
 
@@ -75,10 +75,10 @@ const tickIdle = dt => {
   v1.copy(G.rod.tip); v1.y -= .62 + S.power * .1; end.lerp(v1, 1 - Math.exp(-9 * dt)); S.lure = 0;
 };
 const tickWait = dt => {
-  const d = away(end.x, end.z), bait = G.save.bait, reel = I.hold && S.held > .22;
-  if (reel) { const v = 2.6 * G.RODS[G.save.rod].reel * dt; end.x -= (end.x - A.x) / d * v; end.z -= (end.z - A.z) / d * v; wt.pull = 1.2; if (Math.random() < dt * 3) G.ripple(end.x, end.z, .25); if (d < 3.4) { flee(); return G.home(); } }
+  const d = away(end.x, end.z), bait = G.save.bait, reel = I.hold && I.reel > .05 ? I.reel : 0;
+  if (reel) { const v = 2.6 * G.RODS[G.save.rod].reel * reel * dt; end.x -= (end.x - A.x) / d * v; end.z -= (end.z - A.z) / d * v; wt.pull = 1.2; if (Math.random() < dt * 3) G.ripple(end.x, end.z, .25); if (d < 3.4) { flee(); return G.home(); } }
   if (G.place.flow && !reel && d < 46) { const [fx, fz] = G.place.flow(end.x, end.z), m = (flt() === 4 ? .35 : 1) * dt, nx = end.x + fx * m, nz = end.z + fz * m; if (G.inWater(nx, nz) && G.depth(nx, nz) > .5 && away(nx, nz) > 4) { if (S.fish && wt.st !== 'come') { S.fish.position.x += nx - end.x; S.fish.position.z += nz - end.z; } end.x = nx; end.z = nz; } }
-  wt.pull = Math.max(0, wt.pull - dt); S.reel = reel ? 1 : 0;
+  wt.pull = Math.max(0, wt.pull - dt); S.reel = reel;
   let base = Math.sin(S.time * 2.1) * .018 * Math.min(2.5, G.W.wind * G.place.wind); const f = S.fish;
   if (wt.st === 'empty') { wt.next -= dt * (bait === 2 ? (wt.pull > 0 ? 2.4 : .55) : wt.pull > 0 ? .5 : 1) * (riseAt(end.x, end.z) ? 1.8 : 1) * speed(); if (wt.next < 0) { const s = G.known() ? G.choose(end.x, end.z, bait, G.day, riseAt(end.x, end.z)) : G.SP[G.place.first], a = rand(6.28), r = 6.5; const n = spawn(s, end.x + Math.cos(a) * r, end.z + Math.sin(a) * r); n.userData.sp = 1.6; wt.st = 'come'; wt.ct = 0; } }
   else if (wt.st === 'come') { wt.ct += dt; const dx = end.x - f.position.x, dz = end.z - f.position.z, r = Math.hypot(dx, dz), L = f.scale.x * .5; const sp = lerp(.5, 2, smooth(L, 5, r)); const k = sp * dt / Math.max(r, .01); if (r > L + .12) { f.position.x += dx * k; f.position.z += dz * k; } f.position.y = damp(f.position.y, -.34, 1.5, dt); f.rotation.y = Math.atan2(-dz, dx); f.userData.u.uPh.value += dt * (4 + sp * 5); if (r <= L + .14 || wt.ct > 9) { wt.st = 'nibble'; wt.n = 1 + Math.floor(rand(0, flt() === 1 ? 1.3 : 1.4 + f.userData.f.s.wary * 4)); wt.nt = rand(.35, .9); } if (wt.pull > .9 && bait !== 2 && reel) { flee(); wt.next = rand(3, 6); } }
@@ -91,17 +91,17 @@ G.fightStep = (F, inp, L, reelK, dt) => { // the pure rules, shared with the tes
   F.mt -= dt; const tired = F.stam < .08; if (F.mt < 0) { const r = Math.random(); if (F.mode === 'run' || tired) { F.mode = 'rest'; F.mt = rand(1.6, 3.1) * (1.35 - F.stam * .5); } else if (r < .74) { F.mode = 'run'; F.mt = rand(1.1, 2.7) * (.55 + .5 * F.stam); if (Math.random() < .55) F.dir *= -1; F.fresh = true; } else { F.mode = 'swim'; F.mt = rand(.8, 1.8); F.dir *= -1; } }
   if (F.d < 6 && F.stam > .22 && F.mode !== 'run') { F.mode = 'run'; F.mt = rand(1.4, 2.4); F.fresh = true; } // a last dash when it sees the jetty
   F.burst = damp(F.burst, { run: 1, swim: .6, rest: .24 }[F.mode], 3.2, dt);
-  const pow = F.q * F.burst * (.36 + .64 * F.stam), r = clamp(.5 + inp.lift * .5), k = inp.reel ? 1 : 0, counter = clamp(-inp.side * F.dir, -1, 1) * Math.min(1, F.burst * 1.4);
+  const pow = F.q * F.burst * (.36 + .64 * F.stam), r = clamp(.5 + inp.lift * .5), k = +inp.reel, counter = clamp(-inp.side * F.dir, -1, 1) * Math.min(1, F.burst * 1.4);
   const want = pow * (.5 + .62 * r) + k * (.19 + .52 * pow) + .07 * r + Math.max(0, inp.pump) * .05 + (F.mode === 'run' ? Math.max(0, counter) * .05 : 0); F.T = damp(F.T ?? .4, want, 5.5, dt); const T = F.T;
   const good = T > .14 && T < .86; F.stam = Math.max(0, F.stam - dt * (T > .14 ? .35 + Math.min(T, 1) * .9 : .06) * (1 + .55 * Math.max(0, counter) - .3 * Math.max(0, -counter)) / F.tough * (F.mode === 'rest' ? .8 : 1.15));
-  const out = pow * 3.9 * (1.12 - .55 * r) * (k ? .35 : 1) * (F.mode === 'rest' ? .15 : 1), inn = k * 2.2 * reelK * (1 - .8 * Math.min(1, pow)) + clamp(inp.pump, -.6, 3) * .5; F.d = clamp(F.d + (out - inn) * dt, 2, 58); F.out = k ? 0 : clamp(out / 3);
+  const out = pow * 3.9 * (1.12 - .55 * r) * (1 - .65 * k) * (F.mode === 'rest' ? .15 : 1), inn = k * 2.2 * reelK * (1 - .8 * Math.min(1, pow)) + clamp(inp.pump, -.6, 3) * .5; F.d = clamp(F.d + (out - inn) * dt, 2, 58); F.out = k > .3 ? 0 : clamp(out / 3);
   F.va = damp(F.va, F.dir * F.burst * .16 * (1 - .75 * Math.max(0, counter)) * Math.min(1.6, 14 / Math.max(F.d, 5)), 2, dt); F.ang += F.va * dt; if (Math.abs(F.ang) > .72) { F.ang = clamp(F.ang, -.75, .75); F.dir = -Math.sign(F.ang); }
   F.strain = T > .97 ? F.strain + (T - .9) * dt * 2.6 : Math.max(0, F.strain - dt * .7); F.slack = T < .1 ? F.slack + dt : Math.max(0, F.slack - dt * 2);
   return F.strain > 1 ? 'snap' : F.slack > 2.6 ? 'off' : F.d < 3.6 ? 'land' : '';
 };
 const tickFight = dt => {
   const F = fight, f = S.fish, fd = f.userData.f; const pump = (I.lift - pLift) / Math.max(dt, .008); pLift = I.lift; sideV = damp(sideV, pump, 12, dt);
-  const res = G.fightStep(F, { lift: I.lift, side: I.side, reel: I.hold, pump: clamp(sideV, -3, 6) }, 1, G.RODS[G.save.rod].reel, dt); S.T = F.T; S.dist = F.d; S.stam = F.stam; S.dragging = F.mode === 'run' && F.out > .12 ? F.out : 0; S.reel = I.hold ? 1 : 0; S.mode = F.mode; S.dir = F.dir; S.strain = F.strain;
+  const res = G.fightStep(F, { lift: I.lift, side: I.side, reel: I.hold ? I.reel : 0, pump: clamp(sideV, -3, 6) }, 1, G.RODS[G.save.rod].reel, dt); S.T = F.T; S.dist = F.d; S.stam = F.stam; S.dragging = F.mode === 'run' && F.out > .12 ? F.out : 0; S.reel = I.hold && I.reel > .05 ? I.reel : 0; S.mode = F.mode; S.dir = F.dir; S.strain = F.strain;
   if (F.fresh) { F.fresh = false; buzz(3, 40); if (fd.s.jump && Math.random() < .5 && F.d < 32) F.jump = 0; }
   let wa = A.h + F.ang, x = A.x + Math.sin(wa) * F.d, z = A.z - Math.cos(wa) * F.d; if (F.d > 4.5 && !G.inWater(x, z)) { F.d -= 9 * dt; let side = 0; for (const a of [.12, -.12, .3, -.3, .55, -.55]) if (Math.abs(F.ang + a) < .75 && G.inWater(A.x + Math.sin(wa + a) * F.d, A.z - Math.cos(wa + a) * F.d)) { side = Math.sign(a); break; } if (side) { F.dir = side; F.ang += side * dt * .8; } } let y = -.18 - f.scale.x * .1 - F.burst * .12, tilt = 0;
   if (F.jump >= 0) { const j0 = F.jump; F.jump += dt / .95; const h = .9 + fd.k * .6; y = Math.sin(Math.min(1, F.jump) * Math.PI) * h - .15; tilt = Math.cos(Math.min(1, F.jump) * Math.PI) * 1.0; if (j0 === 0 || F.jump >= 1) { G.splash(x, z, 40, 1 + f.scale.x * .4); G.ripple(x, z, 1.6); G.sfx('splash', 1.2); } if (F.jump >= 1) F.jump = -1; }
@@ -186,7 +186,10 @@ G.tick = (dt, cam) => {
   G.rod.visible(!row && !(A.boat && eyeT > .4)); const Y = A.h + camYaw + rodYaw - (portrait ? .05 : .1) * (1 - S.lower); G.rod.dir.set(Math.sin(Y) * Math.cos(rodEl), Math.sin(rodEl), -Math.cos(Y) * Math.cos(rodEl));
   const bend = F ? clamp(.16 + S.T * .8, 0, .98) : ph === 'wait' ? (wt?.st === 'bite' ? .3 : S.reel ? .16 : .05) : ph === 'swing' ? -.0 : show ? .3 : .05; G.rod.bend = damp(G.rod.bend, bend, F ? 9 : 7, dt); if (!F) G.rod.vib = damp(G.rod.vib, wt?.st === 'bite' && ph === 'wait' ? 1 : 0, 9, dt);
   G.rod.slack = damp(G.rod.slack, F ? clamp(.35 - S.T) * 1.2 : ph === 'wait' ? (wt?.st === 'bite' ? .05 : S.reel ? .08 : .3) : ph === 'fly' ? -.12 : 0, 6, dt); G.rod.floats = ph === 'wait';
-  if (S.reel) G.rod.crank += dt * 15; else if (S.dragging) G.rod.crank -= dt * 24 * S.dragging;
+  // The handle turns with the player's thumb. The left hand is on it while it turns, and on the rod while a fish takes line.
+  if (S.reel) G.rod.crank += dt * I.spin; else if (S.dragging) G.rod.crank -= dt * 24 * S.dragging;
+  S.idleReel = S.reel ? 0 : (S.idleReel ?? 9) + dt; S.pulled = S.dragging && F ? .7 : Math.max(0, (S.pulled || 0) - dt);
+  G.rod.left = !(F || ph === 'wait') ? '' : S.reel ? 'reel' : S.pulled > 0 ? 'rod' : S.idleReel < .55 ? 'reel' : '';
   G.rod.line.material.uniforms.hot.value = F ? smooth(.72, 1, S.T) : 0;
   G.rod.update(cam, end, dt);
   const b = G.rod.bob, bd = cam.position.distanceTo(end), hide = show || row || ph === 'lost' && !S.lure || F; b.visible = !hide; b.position.copy(end); b.scale.setScalar(out ? clamp(bd / 8.5, 1, 4.2) : .55); b.rotation.set(out && ph === 'wait' ? Math.sin(S.time * 1.7) * .1 : .2, 0, ph === 'wait' ? Math.cos(S.time * 1.3) * .1 + (wt?.st === 'bite' ? .5 : 0) : 0);

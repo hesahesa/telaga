@@ -1,8 +1,8 @@
 // Keeps every file of the game on the device, so it starts and plays with no connection. build.mjs fills in the version and the list.
-const VERSION = '5ef86ff1', FILES = {
+const VERSION = '5c585a52', FILES = {
  "": [
   "text/html; charset=utf-8",
-  "b2d9e4dbecacd9bdbd00d9c240d5cb0a9627f1d79ba1728c45f60d7318abf50c"
+  "af704f4920c79c605e6e364f847950c65b4de21b53c3c509d16675f71b5ebbd0"
  ],
  "fonts/alegreya-latin-500-italic.woff2": [
   "font/woff2",
@@ -70,7 +70,11 @@ const VERSION = '5ef86ff1', FILES = {
  ],
  "js/config.js": [
   "text/javascript; charset=utf-8",
-  "e2cfdfa46d57c8a0e3bf2626345436a5dedaac0698f7c3952745c2ea9083f18b"
+  "2a296cae600b25a9bbd89fa80bfc1de67e0f064aaf61a2f8e7ca9b0ed96181cf"
+ ],
+ "js/crank.js": [
+  "text/javascript; charset=utf-8",
+  "82aab0af3e300284ecf436d03525c44f45cc809a9313049b2507161a020f3be8"
  ],
  "js/fish.js": [
   "text/javascript; charset=utf-8",
@@ -78,7 +82,7 @@ const VERSION = '5ef86ff1', FILES = {
  ],
  "js/game.js": [
   "text/javascript; charset=utf-8",
-  "4bc7e8a8e269e55a10997280e409e4fcb486f817e8999f339e8e458f549889db"
+  "b9890327f7bdad6d95e14a14a0d6f979a57fb0637a1d7e23f56a278346168947"
  ],
  "js/hand.js": [
   "text/javascript; charset=utf-8",
@@ -94,7 +98,7 @@ const VERSION = '5ef86ff1', FILES = {
  ],
  "js/link.js": [
   "text/javascript; charset=utf-8",
-  "09ed32fe1e8f22729ec5e05c7d142ddb8246060957c19b21c30b30e6d047dd3f"
+  "9ac2448e506b37d66e3c2f5fab2a1e517136a65264a601e7075042de0c841d8f"
  ],
  "js/look.js": [
   "text/javascript; charset=utf-8",
@@ -118,11 +122,11 @@ const VERSION = '5ef86ff1', FILES = {
  ],
  "js/rod.js": [
   "text/javascript; charset=utf-8",
-  "7069b760f1590db76dbabedbd71014cce52e8f6ce8d0ffa49b71085180bca1c0"
+  "01d88ecf8634c2172b6d5368bd51924abd49ef8245ccc1d70b3fa82ec00ad207"
  ],
  "js/ui.js": [
   "text/javascript; charset=utf-8",
-  "ba90b85ce387f494dbe69ee1721584d70dec0b455a375715fe756449de18a03c"
+  "7b3374a500109f6cdfa1a0a249d7daa69f715eaeeb2d9ccaf9b34af16b721205"
  ],
  "js/util.js": [
   "text/javascript; charset=utf-8",
