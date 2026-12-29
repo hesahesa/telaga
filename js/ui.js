@@ -56,7 +56,7 @@ const HINT = {
 };
 const circle = () => I.mode === 'remote' ? '<b>Circle your thumb</b> on the phone to reel.' : touch ? '<b>Circle your thumb</b> on the round button to reel.' : '<b>Circle the mouse</b> with its button held to reel, or hold Space.';
 let still = 0; const stuck = () => held && !byKey && still > .5; // pressing without turning
-const fightHint = () => { const low = { manual: touch ? 'slide down' : 'move the mouse down', tilt: 'lower the phone', remote: 'lower the phone' }[I.mode], up = { manual: touch ? 'slide up' : 'move the mouse up', tilt: 'raise the phone', remote: 'raise the phone' }[I.mode], lean = S.dir > 0 ? 'left' : 'right'; if (S.T > .86) return `<b>Too tight.</b> ${I.reel ? 'Stop circling and ' + low : low[0].toUpperCase() + low.slice(1)}.`; if (S.T < .13) return `<b>The line is slack.</b> ${touch || I.mode === 'remote' ? 'Circle your thumb' : 'Circle to reel'}, or ${up}.`; if (S.mode === 'run') return `<b>It is running.</b> ${I.reel ? 'Stop circling and lean' : 'Lean'} the rod ${lean}.`; if (stuck()) return circle(); return S.mode === 'rest' ? `<b>It is resting.</b> ${touch || I.mode === 'remote' ? 'Circle your thumb' : 'Circle, or hold Space,'} to reel it in.` : `Reel gently and lean the rod ${lean}.`; };
+const fightHint = () => { const low = { manual: touch ? 'slide down' : 'move the mouse down', tilt: 'lower the phone', remote: 'lower the phone' }[I.mode], up = { manual: touch ? 'slide up' : 'move the mouse up', tilt: 'raise the phone', remote: 'raise the phone' }[I.mode], lean = S.dir > 0 ? 'left' : 'right'; if (S.T > S.hi + .04) return `<b>Too tight.</b> ${I.reel ? 'Stop circling and ' + low : low[0].toUpperCase() + low.slice(1)}.`; if (S.T < S.lo - .03) return `<b>The line is slack.</b> ${touch || I.mode === 'remote' ? 'Circle your thumb' : 'Circle to reel'}, or ${up}.`; if (S.inGold && !stuck()) return '<b>In the gold.</b> It tires twice as fast. Keep it there.'; if (S.mode === 'run') return `<b>It is running.</b> ${I.reel ? 'Stop circling and lean' : 'Lean'} the rod ${lean}.`; if (stuck()) return circle(); return S.mode === 'rest' ? `<b>It is resting.</b> ${touch || I.mode === 'remote' ? 'Circle your thumb' : 'Circle, or hold Space,'} to reel it in.` : `Reel gently and lean the rod ${lean}.`; };
 let hintAge = 0; const hint = h => { if (h !== bias) { bias = h; $('hint').innerHTML = h; $('hint').hidden = !h; } };
 const rowHint = () => { const r = S.row; if (!r) return ''; const s = r.spot, a = s ? s.a * 57.3 : 0, way = Math.abs(a) < 12 ? 'straight ahead' : Math.abs(a) > 135 ? 'behind you' : a > 0 ? 'to your right' : 'to your left', steer = { manual: touch ? 'Slide to steer.' : 'Move the mouse to steer.', tilt: 'Lean to steer.', remote: 'Lean the phone to steer.' }[I.mode]; return `${G.save.boats < 4 ? steer + ' ' : ''}<b>${r.depth.toFixed(1)} m deep,</b> ${r.zone}.${s ? s.d < 13 ? ` <b>You are at ${s.name}.</b>` : ` ${s.name}: ${s.d.toFixed(0)} m ${way}.` : ''}`; };
 const BOAT = { take: 'Take the boat', fish: 'Fish here', row: 'Row', off: 'Step off' };
@@ -93,8 +93,17 @@ U.frame = dt => {
   const p = $('hud').dataset.p, reelOn = p === 'wait' || p === 'fight', ask = !G.calm && reelOn && !I.reel && (p === 'wait' ? stuck() : S.mode !== 'run' && (!known || stuck())); show('knob', reelOn); if (reelOn) { if (C.turning && C.full) knob = C.angle; else knob += dt * (ask ? 5 : I.spin); $('knob').style.transform = `rotate(${knob * 57.3}deg)`; $('knob').classList.toggle('ask', ask); }
   if (p === 'wait') { hintT -= dt; if (hintT < 0) { hintT = .3; hint(stuck() ? circle() : HINT.wait()); if (stuck()) hintAge = 0; } }
   $('ring').style.strokeDashoffset = 446 * (1 - (S.phase === 'idle' ? S.power : 0));
-  if (S.phase === 'fight') { $('needle').style.left = clamp(S.T / 1.08) * 100 + '%'; $('fdist').textContent = S.dist.toFixed(0) + ' m'; $('stam').firstChild.style.width = S.stam * 100 + '%'; $('edge').style.opacity = clamp((S.T - .84) * 4 + S.strain); hintT -= dt; if (hintT < 0) { hintT = .45; hint(fightHint()); } } else $('edge').style.opacity = 0;
+  if (S.phase === 'fight') { gauge(dt); $('fdist').textContent = S.dist.toFixed(0) + ' m'; $('stam').firstChild.style.width = S.stam * 100 + '%'; $('edge').style.opacity = clamp((S.T - S.red + .12) * 4 + S.strain); hintT -= dt; if (hintT < 0) { hintT = .45; hint(fightHint()); } } else $('edge').style.opacity = 0;
   if (L.role === 'screen') L.sendState(G.wire(), performance.now());
+};
+// The tension bar. Its limits come from the rules (G.zones), so what is drawn is what tires the fish or breaks the line.
+let zs = '', gw = 0, gwT = 0, trend = 0, trendOn = false;
+const gauge = dt => {
+  const P = t => clamp(t / G.TMAX) * 100, g = $('gauge'); if ((gwT -= dt) < 0) { gwT = 1; gw = g.clientWidth; } const p = [S.lo, S.hi, S.red, S.gold0, S.gold1].map(t => P(t).toFixed(1)), key = p.join();
+  if (key !== zs) { zs = key; $('zones').style.background = `linear-gradient(90deg,#9db0b3 ${p[0] - 1}%,#7fae83 ${+p[0] + 1}% ${p[1] - 1}%,#dd9a45 ${+p[1] + 1}% ${p[2] - 1}%,#c8402a ${+p[2] + 1}%)`; $('gold').style.left = p[3] + '%'; $('gold').style.width = p[4] - p[3] + '%'; }
+  $('needle').style.left = P(S.T) + '%'; g.classList.toggle('in', S.inGold);
+  // where the needle is heading: about a third of a second ahead. It appears above one speed and leaves below a lower one, so it does not flicker.
+  trend += ((S.v || 0) - trend) * (1 - Math.exp(-9 * dt)); const sp = Math.abs(trend); trendOn = sp > (trendOn ? .1 : .2); const len = clamp(sp * .34 / G.TMAX * gw, 20, 96), e = $('trend'); e.style.opacity = trendOn ? 1 : 0; if (trendOn) { e.style.left = P(S.T) + '%'; e.style.width = len + 'px'; e.style.transform = trend < 0 ? 'scaleX(-1)' : ''; e.classList.toggle('up', trend > 0); }
 };
 let knob = -1, turned = 0, known = !!G.store.get('turned', 0), hintT = 0, lostFor = 0, chipT = 0;
 
@@ -168,7 +177,7 @@ const padFrame = dt => {
   if (L.paired && !pad.m && pad.st?.phase === 'idle') t = [t[0], t[1] + ' Motion is off in this browser.', t[2]];
   if ($('padst').textContent !== t[0]) $('padst').textContent = t[0]; if ($('padsub').textContent !== t[1]) $('padsub').textContent = t[1]; if ($('padbtnl').textContent !== t[2]) { $('padbtnl').textContent = t[2]; pb.firstChild.data = t[0] === 'Strike!' ? 'Strike' : t[0] === 'Landed' ? 'Press' : /reel/.test(t[2]) ? 'Circle' : t[2] ? 'Hold' : ' '; }
   const st = pad.st, x2 = !L.paired || !st ? '' : st.phase === 'caught' ? (st.free ? '' : 'Let it go') : ['', 'Take the boat', 'Fish here', 'Row', 'Step off'][st.boat]; if ($('padx2').textContent !== x2) $('padx2').textContent = x2; $('padx2').hidden = !x2; $('padgo').hidden = !L.paired;
-  const T = pad.st?.phase === 'fight' ? pad.st.t : 0; $('padbar').style.width = clamp(T / 1.08) * 100 + '%'; $('padbar').style.background = T > .86 ? '#c8402a' : T > .13 ? '#7fae83' : '#9db0b3';
+  const ps = pad.st, T = ps?.phase === 'fight' ? ps.t : 0; $('padbar').style.width = clamp(T / G.TMAX) * 100 + '%'; $('padbar').style.background = !T || T < ps.lo ? '#9db0b3' : ps.gold ? '#ffd24a' : T < ps.hi ? '#7fae83' : T < ps.hi + G.AMBER ? '#dd9a45' : '#c8402a';
 };
 U.role = () => role;
 U.test = { play, setHold: (v, q) => setHold(v, q, true), pad, openPad, setCode: c => pendingCode = c };

@@ -1,8 +1,8 @@
 // Keeps every file of the game on the device, so it starts and plays with no connection. build.mjs fills in the version and the list.
-const VERSION = '5c585a52', FILES = {
+const VERSION = '86a06dc7', FILES = {
  "": [
   "text/html; charset=utf-8",
-  "af704f4920c79c605e6e364f847950c65b4de21b53c3c509d16675f71b5ebbd0"
+  "f2d135924c2df0603b8fdf294b52790473ec004a2be47dd3fe2795091cb003fb"
  ],
  "fonts/alegreya-latin-500-italic.woff2": [
   "font/woff2",
@@ -66,11 +66,11 @@ const VERSION = '5c585a52', FILES = {
  ],
  "js/audio.js": [
   "text/javascript; charset=utf-8",
-  "d7d8740c1fc6c9d7a96a9879bc7a117ff5b41b2ecea98e9fd2d1bb05b4538390"
+  "db20d23d0bd87fed5bc41a749f408e14308425d01ea69a0af99dda45a58b03a7"
  ],
  "js/config.js": [
   "text/javascript; charset=utf-8",
-  "2a296cae600b25a9bbd89fa80bfc1de67e0f064aaf61a2f8e7ca9b0ed96181cf"
+  "bf152d9a2b020f2f1dc59e4ba797ac1b1e75965aa451538e2c4add54b87229ae"
  ],
  "js/crank.js": [
   "text/javascript; charset=utf-8",
@@ -82,7 +82,7 @@ const VERSION = '5c585a52', FILES = {
  ],
  "js/game.js": [
   "text/javascript; charset=utf-8",
-  "b9890327f7bdad6d95e14a14a0d6f979a57fb0637a1d7e23f56a278346168947"
+  "a2bf670062e6d757a34da6b4590e16fd3538d8b7f4b81c95ea0313f951a78377"
  ],
  "js/hand.js": [
   "text/javascript; charset=utf-8",
@@ -98,7 +98,7 @@ const VERSION = '5c585a52', FILES = {
  ],
  "js/link.js": [
   "text/javascript; charset=utf-8",
-  "9ac2448e506b37d66e3c2f5fab2a1e517136a65264a601e7075042de0c841d8f"
+  "11f1cae88131713e1ae70cd803e77565e49a1c535d201a3ad63dc33c6e5eddfc"
  ],
  "js/look.js": [
   "text/javascript; charset=utf-8",
@@ -122,11 +122,11 @@ const VERSION = '5c585a52', FILES = {
  ],
  "js/rod.js": [
   "text/javascript; charset=utf-8",
-  "01d88ecf8634c2172b6d5368bd51924abd49ef8245ccc1d70b3fa82ec00ad207"
+  "0a63288e42f7a486aa772246524a464f35b1560bf9115dab811ac75114951464"
  ],
  "js/ui.js": [
   "text/javascript; charset=utf-8",
-  "7b3374a500109f6cdfa1a0a249d7daa69f715eaeeb2d9ccaf9b34af16b721205"
+  "f4d461ff3a23829ab1490e83e1e1323274072c58a6c02ac06a020206a9cf4442"
  ],
  "js/util.js": [
   "text/javascript; charset=utf-8",

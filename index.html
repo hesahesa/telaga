@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="fonts/fonts.css?v=5c585a52">
+<link rel="stylesheet" href="fonts/fonts.css?v=86a06dc7">
 <style>
 :root{--ink:#1c1f1d;--paper-c:#e5e0d2;--bone:#f1ede1;--mute:#57544a;--red:#9e2f20;--gold:#8a6a22;--hair:rgba(28,31,29,.2);--night:rgba(17,20,19,.62);color-scheme:light;--serif:Alegreya,"Palatino Linotype",Palatino,Georgia,serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -64,9 +64,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c997
 #fight{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 52px);width:min(400px,calc(100% - 40px));pointer-events:none}
 #fight .row{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:700}
 #fname{font:italic 500 20px/1.2 var(--serif)}
-#gauge{position:relative;height:24px;margin-top:3px}
-#gauge::before{content:"";position:absolute;inset:5px 0;background:linear-gradient(90deg,#9db0b3 0 12.5%,#7fae83 15% 70%,#e0b455 74% 84%,#c8402a 88%);-webkit-mask:var(--line) 0 0/100% 100% no-repeat;mask:var(--line) 0 0/100% 100% no-repeat}
-#needle{position:absolute;top:0;width:4px;height:24px;margin-left:-2px;background:var(--bone);box-shadow:0 0 0 1.5px var(--ink);left:0}
+#gauge{position:relative;height:24px;margin-top:15px}
+#zones{position:absolute;inset:4px 0;background:#7fae83;-webkit-mask:var(--line) 0 0/100% 100% no-repeat;mask:var(--line) 0 0/100% 100% no-repeat}
+#gold{position:absolute;top:0;bottom:0;left:0;transform-origin:0 0;filter:drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink))}#gold::before{content:"";position:absolute;inset:0;background:#ffd24a;-webkit-mask:var(--stroke) 0 0/100% 100% no-repeat;mask:var(--stroke) 0 0/100% 100% no-repeat}
+#gauge.in #gold{filter:drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 7px #ffd24a)}#gauge.in #gold::before{background:#ffe588}#gauge.in~#stam i{background:#ffd24a}
+#needle{position:absolute;top:-2px;width:5px;height:28px;margin-left:-2.5px;background:var(--bone);box-shadow:0 0 0 1.5px var(--ink);left:0}
+#trend{position:absolute;top:-15px;left:0;width:100px;height:13px;margin-top:0;transform-origin:0 50%;opacity:0;transition:opacity .18s;filter:drop-shadow(0 0 1px var(--ink)) drop-shadow(0 1px 1px var(--ink))}#trend i{position:absolute;inset:0;background:var(--bone);clip-path:polygon(0 46%,calc(100% - 13px) 28%,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,calc(100% - 13px) 72%,0 54%)}#trend.up i{background:#ffbe6b}
 #stam{height:4px;background:rgba(241,237,225,.25);margin-top:5px;overflow:hidden}#stam i{display:block;height:100%;background:var(--bone);width:100%}
 #fkey{margin-top:4px;font-size:15px!important;font-weight:500!important}
 #msg{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) rotate(-2deg);font:italic 800 clamp(40px,11vw,74px)/1 var(--serif);color:var(--bone);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;width:max-content;max-width:92%;padding:.14em .5em .2em;isolation:isolate}
@@ -193,7 +196,7 @@ ol{margin:.3em 0 .8em;padding-left:1.25em}ol li{margin:.34em 0}
   </div>
   <div id="fight" hidden>
     <div class="row"><span id="fname">Something is on</span><span id="fdist">0 m</span></div>
-    <div id="gauge" role="meter" aria-label="Line tension"><div id="needle"></div></div>
+    <div id="gauge" role="meter" aria-label="Line tension"><i id="zones"></i><i id="gold"></i><div id="trend"><i></i></div><div id="needle"></div></div>
     <div id="stam"><i></i></div>
     <div class="row" id="fkey"><span>Top: line tension</span><span>Bottom: fish strength</span></div>
   </div>
@@ -222,25 +225,25 @@ ol{margin:.3em 0 .8em;padding-left:1.25em}ol li{margin:.34em 0}
   <button id="padbtn">Hold<small id="padbtnl"></small></button>
 </section>
 
-<script src="lib/three.min.js?v=5c585a52"></script>
-<script src="js/util.js?v=5c585a52"></script>
-<script src="js/config.js?v=5c585a52"></script>
-<script src="js/ink.js?v=5c585a52"></script>
-<script src="js/look.js?v=5c585a52"></script>
-<script src="js/hand.js?v=5c585a52"></script>
-<script src="js/world.js?v=5c585a52"></script>
-<script src="js/places.js?v=5c585a52"></script>
-<script src="js/fish.js?v=5c585a52"></script>
-<script src="js/rod.js?v=5c585a52"></script>
-<script src="js/items.js?v=5c585a52"></script>
-<script src="js/audio.js?v=5c585a52"></script>
-<script src="js/motion.js?v=5c585a52"></script>
-<script src="js/crank.js?v=5c585a52"></script>
-<script src="js/link.js?v=5c585a52"></script>
-<script src="js/game.js?v=5c585a52"></script>
-<script src="js/move.js?v=5c585a52"></script>
-<script src="js/ui.js?v=5c585a52"></script>
-<script src="js/app.js?v=5c585a52"></script>
-<script src="js/main.js?v=5c585a52"></script>
+<script src="lib/three.min.js?v=86a06dc7"></script>
+<script src="js/util.js?v=86a06dc7"></script>
+<script src="js/config.js?v=86a06dc7"></script>
+<script src="js/ink.js?v=86a06dc7"></script>
+<script src="js/look.js?v=86a06dc7"></script>
+<script src="js/hand.js?v=86a06dc7"></script>
+<script src="js/world.js?v=86a06dc7"></script>
+<script src="js/places.js?v=86a06dc7"></script>
+<script src="js/fish.js?v=86a06dc7"></script>
+<script src="js/rod.js?v=86a06dc7"></script>
+<script src="js/items.js?v=86a06dc7"></script>
+<script src="js/audio.js?v=86a06dc7"></script>
+<script src="js/motion.js?v=86a06dc7"></script>
+<script src="js/crank.js?v=86a06dc7"></script>
+<script src="js/link.js?v=86a06dc7"></script>
+<script src="js/game.js?v=86a06dc7"></script>
+<script src="js/move.js?v=86a06dc7"></script>
+<script src="js/ui.js?v=86a06dc7"></script>
+<script src="js/app.js?v=86a06dc7"></script>
+<script src="js/main.js?v=86a06dc7"></script>
 </body>
 </html>

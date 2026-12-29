@@ -16,6 +16,7 @@ const fx = {
   bite: () => { const t = ac.currentTime, o = tone(340, t, .22, .36); o.frequency.exponentialRampToValueAtTime(90, t + .16); noise(t, .2, .2, 'lowpass', 1400, 300); bell(note(9), t + .02, .16); bell(note(11), t + .12, .16); },
   hook: () => { const t = ac.currentTime; noise(t, .2, .2, 'bandpass', 900, 3000, 2); bell(note(5), t, .14); bell(note(8), t + .09, .14); },
   click: () => { const o = tone(1500 + Math.random() * 300, ac.currentTime, .018, .05, 'square'); },
+  creak: (q = 0) => { const t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(95 + 120 * q + Math.random() * 22, t); o.frequency.linearRampToValueAtTime(74 + 80 * q, t + .09); f.type = 'bandpass'; f.frequency.value = 560 + 900 * q; f.Q.value = 5; o.connect(f); env(f, t, .008, .085, .14 + .3 * q); o.start(t); o.stop(t + .2); },
   snap: () => { const t = ac.currentTime; noise(t, .12, .5, 'highpass', 2500, 900); const o = tone(700, t, .3, .2, 'triangle'); o.frequency.exponentialRampToValueAtTime(90, t + .25); },
   lost: () => { const t = ac.currentTime; bell(note(6), t, .1); bell(note(3), t + .18, .1); bell(note(1), t + .38, .1); },
   win: () => { const t = ac.currentTime; [5, 7, 9, 10, 12].forEach((n, i) => bell(note(n), t + i * .11, .13)); bell(note(0), t, .14); bell(note(15), t + .66, .1); },
